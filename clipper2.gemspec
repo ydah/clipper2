@@ -3,6 +3,7 @@
 require_relative "lib/clipper2/version"
 
 Gem::Specification.new do |spec|
+  precompiled = ENV["CLIPPER2_PRECOMPILED"] == "1"
   spec.name = "clipper2"
   spec.version = Clipper2::VERSION
   spec.authors = ["Yudai Takada"]
@@ -15,8 +16,8 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = ">= 3.2.0"
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = "#{spec.homepage}/tree/main"
+  spec.metadata["rubygems_mfa_required"] = "true"
 
   # Uncomment the line below to require MFA for gem pushes.
   # This helps protect your gem from supply chain attacks by ensuring
@@ -36,7 +37,15 @@ Gem::Specification.new do |spec|
   spec.bindir = "exe"
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
-  spec.extensions = ["ext/clipper2/extconf.rb"]
+  if precompiled
+    native_file = ENV.fetch("CLIPPER2_NATIVE_FILE")
+    raise "precompiled native library is missing: #{native_file}" unless File.file?(File.join(__dir__, native_file))
+
+    spec.files << native_file
+    spec.platform = Gem::Platform.local
+  else
+    spec.extensions = ["ext/clipper2/extconf.rb"]
+  end
 
   spec.add_dependency "ffi", ">= 1.17", "< 2"
 

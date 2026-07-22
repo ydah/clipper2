@@ -8,13 +8,13 @@ module Clipper2
 
     class << self
       def extension_path
-        require "clipper2/clipper2_native"
-        path = $LOADED_FEATURES.reverse_each.find { |feature| feature.match?(/clipper2_native\.(?:bundle|dll|so)\z/) }
+        candidates = [__dir__, *$LOAD_PATH.map { |path| File.join(path, "clipper2") }].flat_map do |directory|
+          %w[bundle dylib so dll].map { |extension| File.join(directory, "clipper2_native.#{extension}") }
+        end
+        path = candidates.find { |candidate| File.file?(candidate) }
         return path if path
 
-        raise LoadError, "clipper2 native extension loaded but its path was not recorded"
-      rescue LoadError => error
-        raise LoadError, "clipper2 native library is unavailable; reinstall the gem or run `rake native:build` (#{error.message})"
+        raise LoadError, "clipper2 native library is unavailable; reinstall the gem or run `rake native:build`"
       end
     end
 

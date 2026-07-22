@@ -4,29 +4,70 @@ on:
   push:
     branches:
       - main
-
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     name: Ruby ${{ matrix.ruby }}
     strategy:
+      fail-fast: false
       matrix:
-        ruby:
-          - '4.0'
+        ruby: ["3.2", "3.3", "3.4", "4.0"]
 
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - name: Run the default task
-        run: bundle exec rake
+      - run: bundle exec rake
+
+  platform-gem:
+    name: Platform gem (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - run: bundle exec rake native:gem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clipper2-${{ runner.os }}-${{ runner.arch }}
+          path: pkg/*.gem
+
+  valgrind:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - run: sudo apt-get update && sudo apt-get install -y valgrind
+      - run: bundle exec rake native:build
+      - name: Check native output disposal
+        run: >-
+          bundle exec valgrind
+          --leak-check=full
+          --show-leak-kinds=definite
+          --errors-for-leak-kinds=definite
+          --error-exitcode=1
+          ruby -Ilib script/memory_check.rb
