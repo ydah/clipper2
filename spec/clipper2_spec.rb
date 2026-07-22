@@ -5,7 +5,7 @@ RSpec.describe Clipper2 do
     expect(Clipper2::VERSION).not_to be nil
   end
 
-  it "does something useful" do
-    expect(false).to eq(true)
+  it "loads the pinned Clipper2 shared library" do
+    expect(Clipper2.native_version).to eq("2.0.1")
   end
 end

@@ -11,3 +11,13 @@
 Gemfile.lock
 .rspec_status
 *.gem
+*.dSYM/
+/ext/clipper2/Makefile
+/ext/clipper2/*.bundle
+/ext/clipper2/*.dll
+/ext/clipper2/*.o
+/ext/clipper2/*.so
+/lib/clipper2/*.bundle
+/lib/clipper2/*.dll
+/lib/clipper2/*.dylib
+/lib/clipper2/*.so
