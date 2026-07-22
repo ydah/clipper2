@@ -10,6 +10,9 @@ require_relative "clipper2/paths"
 require_relative "clipper2/c_paths64"
 require_relative "clipper2/native_memory"
 require_relative "clipper2/operations"
+require_relative "clipper2/path_simplifier"
+require_relative "clipper2/earcut"
+require_relative "clipper2/triangulation"
 
 module Clipper2
   DEFAULT_SCALE = 1_000

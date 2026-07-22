@@ -106,6 +106,10 @@ module Clipper2
       to_a.flatten.pack("e*")
     end
 
+    def simplify(epsilon)
+      PathSimplifier.call(self, epsilon)
+    end
+
     def ==(other)
       other.is_a?(self.class) && scale == other.scale && @coords == other.quantized_coords
     end

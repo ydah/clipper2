@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
   spec.summary = "Robust polygon clipping and offsetting for Ruby"
   spec.description = "Ruby FFI bindings for Clipper2 with scale-aware polygon value objects."
   spec.homepage = "https://github.com/ydah/clipper2"
-  spec.licenses = ["MIT", "BSL-1.0"]
+  spec.licenses = ["MIT", "BSL-1.0", "ISC"]
   spec.required_ruby_version = ">= 3.2.0"
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
   spec.metadata["homepage_uri"] = spec.homepage

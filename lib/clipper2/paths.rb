@@ -85,6 +85,10 @@ module Clipper2
       ]
     end
 
+    def simplify(epsilon)
+      self.class.new(map { |path| path.simplify(epsilon) }, scale: scale)
+    end
+
     def ==(other)
       other.is_a?(self.class) && scale == other.scale && @paths == other.to_a
     end

@@ -6,6 +6,7 @@ module Clipper2
   class RangeError < Error; end
   class ScaleError < Error; end
   class CodecError < Error; end
+  class TriangulationError < Error; end
 
   class NativeError < Error
     attr_reader :code
