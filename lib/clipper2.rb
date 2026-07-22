@@ -2,9 +2,24 @@
 
 require_relative "clipper2/version"
 require_relative "clipper2/native"
+require_relative "clipper2/errors"
+require_relative "clipper2/quantizer"
+require_relative "clipper2/path"
+require_relative "clipper2/paths"
+require_relative "clipper2/c_paths64"
 
 module Clipper2
-  class Error < StandardError; end
+  DEFAULT_SCALE = 1_000
+
+  class << self
+    attr_reader :default_scale
+
+    def default_scale=(scale)
+      @default_scale = Quantizer.validate_scale(scale)
+    end
+  end
+
+  self.default_scale = DEFAULT_SCALE
 
   def self.native_version
     Native.version
