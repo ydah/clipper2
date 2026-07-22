@@ -71,6 +71,16 @@ RSpec.describe "Clipper2 geometry operations" do
     expect(Clipper2.minkowski_sum(pattern, left).bounds).to eq([0.0, 0.0, 11.0, 11.0])
   end
 
+  it "retains Minkowski input buffers while native code reads through pointer references" do
+    pattern = Clipper2::Path[[0, 0], [1, 0], [1, 1], [0, 1]]
+    previous_stress = GC.stress
+    GC.stress = true
+
+    expect(Clipper2.minkowski_sum(pattern, left).bounds).to eq([0.0, 0.0, 11.0, 11.0])
+  ensure
+    GC.stress = previous_stress
+  end
+
   it "returns empty Paths for empty inputs" do
     expect(Clipper2.union([], [])).to be_empty
     expect(Clipper2.inflate([], 1)).to be_empty

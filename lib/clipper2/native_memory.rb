@@ -26,6 +26,7 @@ module Clipper2
     def pointer_reference(pointer = FFI::Pointer::NULL)
       reference = FFI::MemoryPointer.new(:pointer)
       reference.write_pointer(pointer)
+      reference.instance_variable_set(:@clipper2_owner, pointer)
       reference
     end
 

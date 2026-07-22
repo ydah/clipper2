@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   gemspec = File.basename(__FILE__)
   spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
     ls.readlines("\x0", chomp: true).reject do |f|
-      (f == gemspec) ||
+      (f == gemspec) || %w[.ruby-version Rakefile].include?(f) ||
         f.start_with?(*%w[bin/ Gemfile .gitignore .rspec spec/ .github/])
     end
   end
@@ -41,8 +41,14 @@ Gem::Specification.new do |spec|
     native_file = ENV.fetch("CLIPPER2_NATIVE_FILE")
     raise "precompiled native library is missing: #{native_file}" unless File.file?(File.join(__dir__, native_file))
 
+    spec.files.reject! { |file| file.start_with?("ext/clipper2/") }
     spec.files << native_file
-    spec.platform = Gem::Platform.local
+    local_platform = Gem::Platform.local
+    spec.platform = if local_platform.os == "darwin"
+                      Gem::Platform.new([local_platform.cpu, local_platform.os, nil])
+                    else
+                      local_platform
+                    end
   else
     spec.extensions = ["ext/clipper2/extconf.rb"]
   end

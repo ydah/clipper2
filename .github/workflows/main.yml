@@ -45,10 +45,31 @@ jobs:
           ruby-version: "4.0"
           bundler-cache: true
       - run: bundle exec rake native:gem
+      - name: Install and exercise the platform gem
+        run: |
+          ruby -e "gem = Dir['pkg/*.gem'].fetch(0); abort unless system('gem', 'install', '--local', '--ignore-dependencies', gem)"
+          ruby -e "require 'clipper2'; path = Clipper2::Path[[0, 0], [2, 0], [2, 2], [0, 2]]; abort unless Clipper2.union(path, path).area.abs == 4.0"
       - uses: actions/upload-artifact@v4
         with:
           name: clipper2-${{ runner.os }}-${{ runner.arch }}
           path: pkg/*.gem
+
+  source-gem:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - run: bundle exec rake build
+      - name: Compile, install, and exercise the source gem
+        run: |
+          ruby -e "gem = Dir['pkg/*.gem'].fetch(0); abort unless system('gem', 'install', '--local', '--ignore-dependencies', gem)"
+          ruby -e "require 'clipper2'; path = Clipper2::Path[[0, 0], [2, 0], [2, 2], [0, 2]]; abort unless Clipper2.union(path, path).area.abs == 4.0"
 
   valgrind:
     runs-on: ubuntu-latest

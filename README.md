@@ -23,8 +23,8 @@ gem install clipper2
 ```
 
 Platform gems contain a precompiled shared library. When a platform gem is unavailable, the
-source gem builds the pinned Clipper2 C++17 sources and therefore requires CMake and a C++
-compiler.
+source gem builds the pinned Clipper2 C++17 sources with Ruby's standard extension toolchain and
+therefore requires a C++ compiler and `make`. CMake is used by maintainers to build platform gems.
 
 ## Coordinate model
 
@@ -162,4 +162,4 @@ The SVG boolean demo is available at [`examples/svg_boolean.rb`](examples/svg_bo
 
 The Ruby wrapper is MIT licensed. Vendored Clipper2 2.0.1 is distributed under the Boost Software
 License 1.0, and the Ruby Earcut port carries Mapbox's ISC license. The corresponding notices are
-included in `LICENSE.txt`, `ext/clipper2/vendor/LICENSE`, and `licenses/EARCUT-ISC.txt`.
+included in `LICENSE.txt`, `licenses/CLIPPER2-BSL-1.0.txt`, and `licenses/EARCUT-ISC.txt`.
