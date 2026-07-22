@@ -2,6 +2,8 @@
 
 module Clipper2
   module CPaths64
+    MAX_ELEMENTS = 100_000_000
+
     module_function
 
     def pack(paths)
@@ -24,11 +26,26 @@ module Clipper2
       decode(bytes.unpack("q<*"), scale: scale)
     end
 
+    def read(pointer, scale:)
+      return Paths.new([], scale: scale) if pointer.nil? || pointer.null?
+
+      length = pointer.read_bytes(8).unpack1("q<")
+      validate_length(length)
+      unpack(pointer.read_bytes(length * 8), scale: scale)
+    end
+
+    def memory_pointer(bytes)
+      pointer = FFI::MemoryPointer.new(:char, bytes.bytesize)
+      pointer.put_bytes(0, bytes)
+      pointer
+    end
+
     def decode(values, scale:)
       raise CodecError, "CPaths64 header is missing" if values.length < 2
 
       total_length, path_count = values.first(2)
-      unless total_length == values.length && path_count >= 0
+      validate_length(total_length)
+      unless total_length == values.length && path_count.between?(0, total_length)
         raise CodecError, "invalid CPaths64 header"
       end
 
@@ -52,5 +69,12 @@ module Clipper2
 
       Paths.from_coords(paths_coords, scale: scale)
     end
+
+    def validate_length(length)
+      return if length.is_a?(Integer) && length.between?(2, MAX_ELEMENTS)
+
+      raise CodecError, "invalid CPaths64 element count: #{length.inspect}"
+    end
+    private_class_method :validate_length
   end
 end

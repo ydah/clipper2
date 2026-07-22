@@ -18,6 +18,13 @@ RSpec.describe Clipper2::CPaths64 do
     expect(described_class.unpack(described_class.pack(paths), scale: 10)).to eq(paths)
   end
 
+  it "round-trips an FFI pointer without per-coordinate reads" do
+    bytes = described_class.pack(paths)
+    pointer = described_class.memory_pointer(bytes)
+
+    expect(described_class.read(pointer, scale: 10)).to eq(paths)
+  end
+
   it "uses a valid two-element representation for empty paths" do
     bytes = described_class.pack(Clipper2::Paths.new([], scale: 10))
 
@@ -30,5 +37,7 @@ RSpec.describe Clipper2::CPaths64 do
       .to raise_error(Clipper2::CodecError)
     expect { described_class.unpack([4, 1, 1, 7].pack("q<*"), scale: 10) }
       .to raise_error(Clipper2::CodecError)
+    expect { described_class.unpack([described_class::MAX_ELEMENTS + 1, 0].pack("q<*"), scale: 10) }
+      .to raise_error(Clipper2::CodecError, /element count/)
   end
 end

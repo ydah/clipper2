@@ -30,12 +30,7 @@ module Clipper2
     end
 
     def read_paths(pointer, scale:)
-      return Paths.new([], scale: scale) if pointer.null?
-
-      total_length = pointer.read_int64
-      raise CodecError, "native CPaths64 header has an invalid length" if total_length < 2
-
-      CPaths64.unpack(pointer.read_bytes(total_length * 8), scale: scale)
+      CPaths64.read(pointer, scale: scale)
     end
 
     def dispose_pointer(pointer)
