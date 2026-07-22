@@ -18,3 +18,10 @@ set(RUBY_EXTENSION_SUFFIX "" CACHE STRING "Ruby-loadable library suffix includin
 if(RUBY_EXTENSION_SUFFIX)
   set_target_properties(clipper2_native PROPERTIES SUFFIX "${RUBY_EXTENSION_SUFFIX}")
 endif()
+
+option(CLIPPER2_BUILD_MEMORY_CHECK "Build the native allocation disposal check" OFF)
+if(CLIPPER2_BUILD_MEMORY_CHECK)
+  add_executable(clipper2_memory_check memory_check.cpp ${CLIPPER2_SOURCES})
+  target_compile_features(clipper2_memory_check PRIVATE cxx_std_17)
+  target_include_directories(clipper2_memory_check PRIVATE "${VENDOR_DIR}/include")
+endif()
