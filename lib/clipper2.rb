@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 require_relative "clipper2/version"
+require_relative "clipper2/generated"
 require_relative "clipper2/native"
 require_relative "clipper2/errors"
 require_relative "clipper2/quantizer"
 require_relative "clipper2/path"
 require_relative "clipper2/paths"
 require_relative "clipper2/c_paths64"
+require_relative "clipper2/native_memory"
+require_relative "clipper2/operations"
 
 module Clipper2
   DEFAULT_SCALE = 1_000

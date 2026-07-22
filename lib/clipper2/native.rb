@@ -21,5 +21,18 @@ module Clipper2
     ffi_lib extension_path
 
     attach_function :version, :Version, [], :string
+    attach_function :BooleanOp64,
+                    %i[uint8 uint8 pointer pointer pointer pointer pointer bool bool],
+                    :int,
+                    blocking: true
+    attach_function :InflatePaths64,
+                    %i[pointer double uint8 uint8 double double bool],
+                    :pointer,
+                    blocking: true
+    attach_function :RectClip64, %i[pointer pointer], :pointer, blocking: true
+    attach_function :RectClipLines64, %i[pointer pointer], :pointer, blocking: true
+    attach_function :MinkowskiSum64, %i[pointer pointer bool], :pointer, blocking: true
+    attach_function :MinkowskiDiff64, %i[pointer pointer bool], :pointer, blocking: true
+    attach_function :DisposeArray64, [:pointer], :void
   end
 end

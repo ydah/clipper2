@@ -28,10 +28,22 @@ namespace :native do
   end
 end
 
+namespace :bindings do
+  desc "Regenerate enum and export metadata from the vendored headers"
+  task :generate do
+    ruby File.join(NATIVE_SOURCE, "generate_bindings.rb")
+  end
+
+  desc "Check that generated binding metadata is current"
+  task :check do
+    ruby File.join(NATIVE_SOURCE, "generate_bindings.rb"), "--check"
+  end
+end
+
 RSpec::Core::RakeTask.new(:spec) do |task|
   task.pattern = "spec/**/*_spec.rb"
 end
 
 task spec: "native:build"
 
-task default: :spec
+task default: ["bindings:check", :spec]
