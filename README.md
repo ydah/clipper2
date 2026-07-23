@@ -1,5 +1,7 @@
 # Clipper2
 
+[![Gem Version](https://badge.fury.io/rb/clipper2.svg)](https://badge.fury.io/rb/clipper2) [![Ruby](https://github.com/ydah/clipper2/actions/workflows/main.yml/badge.svg)](https://github.com/ydah/clipper2/actions/workflows/main.yml)
+
 Clipper2 brings robust 2D polygon clipping and offsetting to Ruby. It wraps Angus Johnson's
 [Clipper2](https://github.com/AngusJohnson/Clipper2) C export API with FFI and keeps all native
 geometry on a quantized signed-integer grid.
