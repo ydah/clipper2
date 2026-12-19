@@ -19,7 +19,7 @@ jobs:
           ruby-version: "4.0"
           bundler-cache: true
       - run: bundle exec rake build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: source-gem
           path: pkg/*.gem
@@ -39,7 +39,7 @@ jobs:
           ruby-version: "4.0"
           bundler-cache: true
       - run: bundle exec rake native:gem
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: native-${{ runner.os }}-${{ runner.arch }}
           path: pkg/*.gem
