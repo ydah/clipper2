@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-  <title>clipper2</title>
-  <path fill="#2149a6" d="M22 4h36l19 23-6 33-31 18L9 60 3 27Z"/>
-  <path fill="#3b8cd8" d="M3 27 22 4h36l19 23-37-12Z"/>
-  <path fill="#18247b" d="M9 60 3 27l15 28 22 23Z"/>
-  <path fill="#296fd1" d="m71 60 6-33-15 28-22 23Z"/>
-  <path d="M21 32l19-10 19 10-19 10z M22 40l18 10 18-10M22 48l18 10 18-10" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" stroke-linecap="round" stroke-linejoin="round">
+  <title>clipper2 — Polygon intersection</title>
+  <path fill="#2569D4" d="M7 17H67L51 84 4 65Z"/>
+  <path fill="#0DA88E" d="M25 51 76 10 97 65 55 92Z"/>
+  <path fill="#FFE06B" d="M25 51 67 17 51 84Z"/>
+  <path stroke="#2E456A" stroke-width="3" fill="none" d="M20 45l12 13M44 75l14 17"/>
 </svg>
