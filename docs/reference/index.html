@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | clipper2</title>
+  <meta name="description" content="Ruby FFI bindings for robust Clipper2 polygon clipping, offsets, and GPU-ready triangulation.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">clipper2</a>
+    <a href="https://github.com/ydah/clipper2">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#coordinate-model">Coordinate model</a>
+<a href="#boolean-operations">Boolean operations</a>
+<a href="#offsets-and-clipping">Offsets and clipping</a>
+<a href="#path-utilities">Path utilities</a>
+<a href="#packed-triangulation">Packed triangulation</a>
+<a href="#empty-input-and-errors">Empty input and errors</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/clipper2#readme">clipper2 README on main</a>. Check the <a href="https://rubygems.org/gems/clipper2">published version</a> for release availability.</p>
+<h2 id="coordinate-model">Coordinate model</h2>
+<p>Ruby callers use ordinary numeric coordinates. <code>Path</code> quantizes them to signed 64-bit integers
+using a scale and restores floats when enumerated:</p>
+<pre><code class="language-ruby">require &quot;clipper2&quot;
+
+Clipper2.default_scale = 1_000 # 0.001 coordinate-unit precision
+
+path = Clipper2::Path[[0, 0], [10, 0], [10, 10], [0, 10]]
+path.to_a       # =&gt; [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]
+path.area       # =&gt; 100.0 (signed; positive is counter-clockwise)
+path.orientation # =&gt; :ccw
+path.bounds     # =&gt; [0.0, 0.0, 10.0, 10.0]
+</code></pre>
+<p>Every <code>Paths</code> collection owns one scale. Operations between different scales raise
+<code>Clipper2::ScaleError</code>; coordinates that cannot be represented safely raise
+<code>Clipper2::RangeError</code>. Choose a scale that gives the precision you need without making
+<code>coordinate * scale</code> unnecessarily large.</p>
+<h2 id="boolean-operations">Boolean operations</h2>
+<p>All convenience methods accept a <code>Path</code>, <code>Paths</code>, one raw point array, or an array of raw paths,
+and return <code>Clipper2::Paths</code>:</p>
+<pre><code class="language-ruby">a = Clipper2::Path[[0, 0], [10, 0], [10, 10], [0, 10]]
+b = Clipper2::Path[[5, 0], [15, 0], [15, 10], [5, 10]]
+
+Clipper2.union(a, b)
+Clipper2.intersect(a, b, fill_rule: :non_zero)
+Clipper2.difference(a, b)
+Clipper2.xor(a, b)
+</code></pre>
+<p>Fill rules are <code>:even_odd</code>, <code>:non_zero</code>, <code>:positive</code>, and <code>:negative</code>. Clipper2 intentionally
+handles self-intersecting input according to the selected fill rule.</p>
+<p>For open subject paths, use the general API. It returns closed and open solutions separately:</p>
+<pre><code class="language-ruby">line = Clipper2::Path[[-5, 5], [15, 5]]
+closed, open = Clipper2.boolean(:intersection, [], a, subject_open: line)
+</code></pre>
+<h2 id="offsets-and-clipping">Offsets and clipping</h2>
+<pre><code class="language-ruby">grown = Clipper2.inflate(a, 2.5, join: :round, end_type: :polygon)
+shrunk = Clipper2.inflate(a, -1.0)
+
+open_line = Clipper2::Path[[0, 0], [10, 0]]
+stroke = Clipper2.inflate(open_line, 3.0, join: :round, end_type: :round)
+
+inside = Clipper2.rect_clip(grown, [0, 0, 12, 12])
+line_segments = Clipper2.rect_clip_lines(open_line, [2, -1, 8, 1])
+</code></pre>
+<p>Join types are <code>:square</code>, <code>:bevel</code>, <code>:round</code>, and <code>:miter</code>. End types are <code>:polygon</code>, <code>:joined</code>,
+<code>:butt</code>, <code>:square</code>, and <code>:round</code>. <code>arc_tolerance</code> defaults to <code>0.25</code> public coordinate units and
+is scaled automatically.</p>
+<p>Minkowski sums and differences use the same integer path representation:</p>
+<pre><code class="language-ruby">pattern = Clipper2::Path[[0, 0], [1, 0], [1, 1], [0, 1]]
+Clipper2.minkowski_sum(pattern, a)
+Clipper2.minkowski_difference(pattern, a)
+</code></pre>
+<h2 id="path-utilities">Path utilities</h2>
+<pre><code class="language-ruby">path.contains?([5, 5]) # boundary points are included
+path.reverse
+path.simplify(0.05)
+path.to_packed          # little-endian float32 x/y pairs
+</code></pre>
+<p><code>Paths#simplify</code> applies the same tolerance to each member.</p>
+<h2 id="packed-triangulation">Packed triangulation</h2>
+<p><code>Clipper2.triangulate</code> uses the bundled pure Ruby Earcut implementation. Counter-clockwise rings
+are outer contours and clockwise rings contained by an outer contour are holes:</p>
+<pre><code class="language-ruby">outer = Clipper2::Path[[0, 0], [10, 0], [10, 10], [0, 10]]
+hole = Clipper2::Path[[2, 2], [2, 8], [8, 8], [8, 2]] # clockwise
+
+mesh = Clipper2.triangulate(Clipper2::Paths[outer, hole])
+mesh.indices     # little-endian packed u32 triangle indices
+mesh.vertices    # little-endian packed float32 x/y vertices
+mesh.index_count
+mesh.vertex_count
+
+indices, vertices = mesh # array destructuring is also supported
+</code></pre>
+<p>Every emitted triangle is counter-clockwise in a y-up coordinate system. The two packed strings
+can be uploaded directly by renderers that accept raw buffers. See
+<a href="https://github.com/ydah/clipper2/blob/main/examples/rugl_mesh.rb"><code>examples/rugl_mesh.rb</code></a> and
+<a href="https://github.com/ydah/clipper2/blob/main/examples/larb_transform.rb"><code>examples/larb_transform.rb</code></a>.</p>
+<h2 id="empty-input-and-errors">Empty input and errors</h2>
+<p>Empty inputs return empty <code>Paths</code> or an empty <code>Triangulation</code>. Invalid options and rectangles
+raise <code>ArgumentError</code>; scale, range, codec, triangulation, and native failures use subclasses of
+<code>Clipper2::Error</code>.</p>
+<p>Native arrays are always copied once into Ruby and released through Clipper2's matching
+<code>DisposeArray64</code> export.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/clipper2">RubyGems</a>
+  <a href="https://github.com/ydah/clipper2#readme">README</a>
+  <a href="https://github.com/ydah/clipper2/issues">Issues</a>
+</footer>
+</body>
+</html>

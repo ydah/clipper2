@@ -1,25 +1,17 @@
-<div align="center">
-
-# Clipper2
+<h1 align="center">
+  <a href="https://ydah.github.io/clipper2/"><img src="docs/gem.svg" width="80" alt=""></a><br>
+  clipper2
+</h1>
 
 <p align="center">
   <a href="https://rubygems.org/gems/clipper2"><img src="https://img.shields.io/gem/v/clipper2?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
-  <a href="https://rubygems.org/gems/clipper2"><img src="https://img.shields.io/gem/dt/clipper2?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
   <a href="clipper2.gemspec"><img src="https://img.shields.io/badge/Ruby-3.2%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.2.0"></a>
   <a href="https://github.com/ydah/clipper2/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/clipper2/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ydah/clipper2/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/clipper2/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
-  <a href="https://github.com/ydah/clipper2/issues"><img src="https://img.shields.io/github/issues/ydah/clipper2?style=flat-square&amp;label=issues" alt="Open issues"></a>
+  <a href="https://ydah.github.io/clipper2/">Website</a> · <a href="https://ydah.github.io/clipper2/reference/">Reference Guide</a> · <a href="#installation">Installation</a>
 </p>
-
-<p align="center">
-  <a href="#installation">Installation</a> · <a href="#development">Development</a>
-</p>
-
-</div>
 
 Clipper2 brings robust 2D polygon clipping and offsetting to Ruby. It wraps Angus Johnson's
 [Clipper2](https://github.com/AngusJohnson/Clipper2) C export API with FFI and keeps all native
